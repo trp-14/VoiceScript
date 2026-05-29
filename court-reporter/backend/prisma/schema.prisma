@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobStatus {
+  NEW
+  ASSIGNED
+  TRANSCRIBED
+  REVIEWED
+  COMPLETED
+}
+
+enum LocationType {
+  PHYSICAL
+  REMOTE
+}
+
+model Job {
+  id         String       @id @default(cuid())
+  caseName   String
+  duration   Int
+  location   LocationType
+  city       String?
+  status     JobStatus    @default(NEW)
+  reporter   Reporter?    @relation(fields: [reporterId], references: [id])
+  reporterId String?
+  editor     Editor?      @relation(fields: [editorId], references: [id])
+  editorId   String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Reporter {
+  id            String   @id @default(cuid())
+  name          String
+  city          String
+  available     Boolean  @default(true)
+  ratePerMinute Int      @default(2000)
+  jobs          Job[]
+  createdAt     DateTime @default(now())
+}
+
+model Editor {
+  id        String   @id @default(cuid())
+  name      String
+  flatFee   Int      @default(150000)
+  jobs      Job[]
+  createdAt DateTime @default(now())
+}
